@@ -1,0 +1,22 @@
+{
+  "org": "InditexTech",
+  "searchQuery": "org:{org} is:issue is:open no:assignee archived:false",
+  "maxIssues": 300,
+  "minScore": 3,
+  "languages": ["Java", "Kotlin", "TypeScript", "JavaScript"],
+  "keywords": ["document", "docs", "readme", "example", "test", "typo", "plugin", "image"],
+  "friendlyLabels": ["enhancement", "documentation", "help wanted"],
+  "blockingLabels": ["priority/critical", "priority/high"],
+  "weights": {
+    "language": 3,
+    "keyword": 2,
+    "friendlyLabel": 2,
+    "noComments": 1,
+    "highPriority": -3,
+    "linkedPullRequest": -5
+  },
+  "report": {
+    "issueTitle": "🎯 Radar InditexTech: {count} issues nuevas ({date})",
+    "issueLabels": ["radar"]
+  }
+}

@@ -1,0 +1,50 @@
+name: Radar InditexTech
+
+on:
+  schedule:
+    - cron: "17 */12 * * *" # cada 12 horas (minuto 17 para evitar la hora punta)
+  workflow_dispatch: {}      # botón "Run workflow" para lanzarlo a mano
+
+# Permisos mínimos del GITHUB_TOKEN: commit de seen.json y crear issues
+permissions:
+  contents: write
+  issues: write
+
+# Evita dos ejecuciones a la vez (se pisarían al hacer commit de seen.json)
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Ejecutar radar
+        run: npm start
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Commit de seen.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add seen.json
+          if git diff --cached --quiet; then
+            echo "seen.json sin cambios"
+          else
+            git commit -m "chore: actualizar seen.json [skip ci]"
+            git push
+          fi
